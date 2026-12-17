@@ -2,7 +2,7 @@
 /* INVOICEEASY APPLICATION */
 "use strict";
 const STORAGE_KEY="invoiceeasy_v1";
-const defaultData={business:{name:"",owner:"",email:"",phone:"",address:"",currency:"NGN"},customers:[],products:[],invoices:[],quotations:[]};
+const defaultData={business:{name:"",owner:"",email:"",phone:"",address:"",currency:"NGN",logo:""},customers:[],products:[],invoices:[],quotations:[]};
 let data=loadData(),currentDocumentType="invoice",toastTimer;
 
 function loadData(){
@@ -171,8 +171,8 @@ function printDocument(record,type="invoice",payment=null){
   const itemsHTML=(record.items||[]).map(i=>`<tr><td>${escapeHTML(i.description)}</td><td>${i.quantity}</td><td>${money(i.price)}</td><td>${money(i.total)}</td></tr>`).join("");
   const receiptDetails=payment?`<div class="payment-info"><p><strong>Receipt number:</strong> ${escapeHTML(payment.receiptNumber)}</p><p><strong>Payment date:</strong> ${formatDate(payment.date)}</p><p><strong>Payment method:</strong> ${escapeHTML(payment.method)}</p><p><strong>Payment received:</strong> ${money(payment.amount)}</p></div>`:"";
   const totalsHTML=type==="receipt"?`<h2>Amount received: ${money(payment?.amount||0)}</h2>`:`<div class="totals"><p>Subtotal: <strong>${money(record.subtotal)}</strong></p><p>Discount: <strong>${money(record.discount)}</strong></p><p class="final-total">Total: <strong>${money(record.total)}</strong></p></div>`;
-  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${heading} - ${escapeHTML(record.number)}</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#20283a;margin:0;padding:40px;font-size:13px}.header{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #6658e8;padding-bottom:25px}h1{font-size:27px;color:#6658e8;margin:0 0 8px}h2{font-size:20px;margin-top:30px}.muted{color:#788195;line-height:1.7}.details{display:flex;justify-content:space-between;gap:20px;margin:35px 0}.details div{max-width:48%;line-height:1.8}table{width:100%;border-collapse:collapse;margin-top:25px}th{text-align:left;background:#f1efff;padding:13px}td{padding:13px;border-bottom:1px solid #e7e8ef}.totals{width:260px;margin:25px 0 0 auto}.totals p{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:9px 0}.final-total{font-size:17px;color:#6658e8}.payment-info{background:#f5f4ff;padding:16px;margin-top:20px;line-height:1.8}.notes{margin-top:40px;line-height:1.7}.footer{text-align:center;color:#8992a5;border-top:1px solid #eee;margin-top:55px;padding-top:20px}@media print{body{padding:15px}.no-print{display:none}}@media(max-width:500px){body{padding:20px}.header,.details{flex-direction:column}}</style></head><body>
-  <div class="header"><div><h1>${escapeHTML(business.name||"Your Business")}</h1><p class="muted">${escapeHTML(business.owner||"")}<br>${escapeHTML(business.address||"")}<br>${escapeHTML(business.phone||"")}<br>${escapeHTML(business.email||"")}</p></div><div style="text-align:right"><h1>${heading}</h1><p><strong>${escapeHTML(type==="receipt"?payment?.receiptNumber||"":record.number)}</strong></p><p class="muted">Date: ${formatDate(type==="receipt"?payment?.date:record.date)}</p>${type==="invoice"?`<p class="muted">Due: ${formatDate(record.dueDate)}</p>`:""}</div></div>
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${heading} - ${escapeHTML(record.number)}</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#20283a;margin:0;padding:40px;font-size:13px}.header{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #6658e8;padding-bottom:25px}.business-print-logo{display:block;max-width:145px;max-height:85px;object-fit:contain;margin-bottom:12px}h1{font-size:27px;color:#6658e8;margin:0 0 8px}h2{font-size:20px;margin-top:30px}.muted{color:#788195;line-height:1.7}.details{display:flex;justify-content:space-between;gap:20px;margin:35px 0}.details div{max-width:48%;line-height:1.8}table{width:100%;border-collapse:collapse;margin-top:25px}th{text-align:left;background:#f1efff;padding:13px}td{padding:13px;border-bottom:1px solid #e7e8ef}.totals{width:260px;margin:25px 0 0 auto}.totals p{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:9px 0}.final-total{font-size:17px;color:#6658e8}.payment-info{background:#f5f4ff;padding:16px;margin-top:20px;line-height:1.8}.notes{margin-top:40px;line-height:1.7}.footer{text-align:center;color:#8992a5;border-top:1px solid #eee;margin-top:55px;padding-top:20px}@media print{body{padding:15px}.no-print{display:none}}@media(max-width:500px){body{padding:20px}.header,.details{flex-direction:column}}</style></head><body>
+  <div class="header"><div>${business.logo?'<img class="business-print-logo" src="'+escapeHTML(business.logo)+'" alt="Business logo">':""}<h1>${escapeHTML(business.name||"Your Business")}</h1><p class="muted">${escapeHTML(business.owner||"")}<br>${escapeHTML(business.address||"")}<br>${escapeHTML(business.phone||"")}<br>${escapeHTML(business.email||"")}</p></div><div style="text-align:right"><h1>${heading}</h1><p><strong>${escapeHTML(type==="receipt"?payment?.receiptNumber||"":record.number)}</strong></p><p class="muted">Date: ${formatDate(type==="receipt"?payment?.date:record.date)}</p>${type==="invoice"?`<p class="muted">Due: ${formatDate(record.dueDate)}</p>`:""}</div></div>
   <div class="details"><div><strong>BILL TO</strong><br>${escapeHTML(record.customerName)}<br>${escapeHTML(record.customerAddress||"")}<br>${escapeHTML(record.customerEmail||"")}<br>${escapeHTML(record.customerPhone||"")}</div><div><strong>DOCUMENT DETAILS</strong><br>${heading}<br>${escapeHTML(record.number)}</div></div>
   ${type!=="receipt"?`<table><thead><tr><th>Description</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>${itemsHTML}</tbody></table>`:""}${totalsHTML}${receiptDetails}
   ${record.notes?`<div class="notes"><strong>Notes</strong><p>${escapeHTML(record.notes)}</p></div>`:""}<div class="footer">Thank you for your business.<br>Created with InvoiceEasy.</div><button class="no-print" onclick="window.print()" style="margin-top:30px;padding:12px 22px;background:#6658e8;color:white;border:0;border-radius:7px">Print / Save as PDF</button></body></html>`;
@@ -198,11 +198,30 @@ document.addEventListener("click",event=>{
   if(confirmations[action]){if(!saveData())return;renderAll();showToast("Record deleted.");}
 });
 
+let pendingBusinessLogo=data.business.logo||"";
+function updateBusinessLogoPreview(logo){
+  const preview=document.getElementById("businessLogoPreview"),empty=document.getElementById("businessLogoEmpty"),remove=document.getElementById("removeBusinessLogo");
+  if(logo){preview.src=logo;preview.hidden=false;empty.hidden=true;remove.hidden=false;}
+  else{preview.removeAttribute("src");preview.hidden=true;empty.hidden=false;remove.hidden=true;}
+}
 function loadBusinessProfile(){
   const b=data.business;document.getElementById("businessName").value=b.name||"";document.getElementById("ownerName").value=b.owner||"";document.getElementById("businessEmail").value=b.email||"";document.getElementById("businessPhone").value=b.phone||"";document.getElementById("businessAddress").value=b.address||"";document.getElementById("businessCurrency").value=b.currency||"NGN";
+  pendingBusinessLogo=b.logo||"";updateBusinessLogoPreview(pendingBusinessLogo);
 }
+document.getElementById("businessLogoInput").addEventListener("change",event=>{
+  const file=event.target.files&&event.target.files[0];if(!file)return;
+  if(!["image/png","image/jpeg","image/webp"].includes(file.type)){showToast("Please choose a PNG, JPG or WebP image.");event.target.value="";return;}
+  if(file.size>700*1024){showToast("Logo is too large. Choose an image under 700 KB.");event.target.value="";return;}
+  const reader=new FileReader();
+  reader.onload=()=>{pendingBusinessLogo=String(reader.result||"");updateBusinessLogoPreview(pendingBusinessLogo);};
+  reader.onerror=()=>showToast("Unable to read this image. Please try another file.");
+  reader.readAsDataURL(file);
+});
+document.getElementById("removeBusinessLogo").addEventListener("click",()=>{
+  pendingBusinessLogo="";document.getElementById("businessLogoInput").value="";updateBusinessLogoPreview("");
+});
 document.getElementById("businessForm").addEventListener("submit",event=>{
-  event.preventDefault();data.business={name:document.getElementById("businessName").value.trim(),owner:document.getElementById("ownerName").value.trim(),email:document.getElementById("businessEmail").value.trim(),phone:document.getElementById("businessPhone").value.trim(),address:document.getElementById("businessAddress").value.trim(),currency:document.getElementById("businessCurrency").value};
+  event.preventDefault();data.business={...data.business,name:document.getElementById("businessName").value.trim(),owner:document.getElementById("ownerName").value.trim(),email:document.getElementById("businessEmail").value.trim(),phone:document.getElementById("businessPhone").value.trim(),address:document.getElementById("businessAddress").value.trim(),currency:document.getElementById("businessCurrency").value,logo:pendingBusinessLogo};
   if(!saveData())return;renderAll();document.getElementById("businessMessage").textContent="Business profile saved successfully!";showToast("Business profile updated.");
 });
 document.getElementById("invoiceSearch").addEventListener("input",renderInvoices);
