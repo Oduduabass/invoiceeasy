@@ -171,7 +171,46 @@ function printDocument(record,type="invoice",payment=null){
   const itemsHTML=(record.items||[]).map(i=>`<tr><td>${escapeHTML(i.description)}</td><td>${i.quantity}</td><td>${money(i.price)}</td><td>${money(i.total)}</td></tr>`).join("");
   const receiptDetails=payment?`<div class="payment-info"><p><strong>Receipt number:</strong> ${escapeHTML(payment.receiptNumber)}</p><p><strong>Payment date:</strong> ${formatDate(payment.date)}</p><p><strong>Payment method:</strong> ${escapeHTML(payment.method)}</p><p><strong>Payment received:</strong> ${money(payment.amount)}</p></div>`:"";
   const totalsHTML=type==="receipt"?`<h2>Amount received: ${money(payment?.amount||0)}</h2>`:`<div class="totals"><p>Subtotal: <strong>${money(record.subtotal)}</strong></p><p>Discount: <strong>${money(record.discount)}</strong></p><p class="final-total">Total: <strong>${money(record.total)}</strong></p></div>`;
-  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${heading} - ${escapeHTML(record.number)}</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#20283a;margin:0;padding:40px;font-size:13px}.header{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #6658e8;padding-bottom:25px}.business-print-logo{display:block;max-width:145px;max-height:85px;object-fit:contain;margin-bottom:12px}h1{font-size:27px;color:#6658e8;margin:0 0 8px}h2{font-size:20px;margin-top:30px}.muted{color:#788195;line-height:1.7}.details{display:flex;justify-content:space-between;gap:20px;margin:35px 0}.details div{max-width:48%;line-height:1.8}table{width:100%;border-collapse:collapse;margin-top:25px}th{text-align:left;background:#f1efff;padding:13px}td{padding:13px;border-bottom:1px solid #e7e8ef}.totals{width:260px;margin:25px 0 0 auto}.totals p{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:9px 0}.final-total{font-size:17px;color:#6658e8}.payment-info{background:#f5f4ff;padding:16px;margin-top:20px;line-height:1.8}.notes{margin-top:40px;line-height:1.7}.footer{text-align:center;color:#8992a5;border-top:1px solid #eee;margin-top:55px;padding-top:20px}@media print{body{padding:15px}.no-print{display:none}}@media(max-width:500px){body{padding:20px}.header,.details{flex-direction:column}}</style></head><body>
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${heading} - ${escapeHTML(record.number)}</title><style>
+*{box-sizing:border-box}
+:root{--ink:#172033;--muted:#697386;--brand:#5143d0;--brand-soft:#f1efff;--line:#e6e8ef;--paper:#fff}
+html{background:#f2f4f8}
+body{font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--paper);max-width:900px;min-height:100vh;margin:28px auto;padding:48px 54px;font-size:13px;line-height:1.55;box-shadow:0 8px 36px rgba(23,32,51,.08)}
+.header{display:flex;justify-content:space-between;align-items:flex-start;gap:28px;border-bottom:3px solid var(--brand);padding-bottom:25px}
+.header>div:first-child{min-width:0;flex:1}
+.header>div:last-child{min-width:190px;text-align:right}
+.business-print-logo{display:block;max-width:150px;max-height:82px;object-fit:contain;object-position:left center;margin:0 0 15px}
+h1{font-size:26px;line-height:1.2;letter-spacing:-.7px;color:var(--brand);margin:0 0 9px;overflow-wrap:anywhere}
+.header>div:last-child h1{font-size:23px;letter-spacing:1px}
+.header p{margin:4px 0}
+h2{font-size:19px;line-height:1.3;margin:26px 0 12px;color:var(--ink)}
+.muted{color:var(--muted);line-height:1.7}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:28px 0 30px}
+.details div{max-width:none;min-width:0;line-height:1.75;background:#f8f9fc;border:1px solid var(--line);border-radius:9px;padding:16px 18px;overflow-wrap:anywhere}
+.details div strong{display:block;color:var(--brand);font-size:10px;letter-spacing:1px;margin-bottom:6px}
+table{width:100%;border-collapse:separate;border-spacing:0;margin:20px 0 0;font-size:12px}
+th{text-align:left;background:var(--brand);color:#fff;padding:12px 13px;font-size:10px;letter-spacing:.5px;text-transform:uppercase}
+th:first-child{border-radius:7px 0 0 0}
+th:last-child{border-radius:0 7px 0 0;text-align:right}
+td{padding:13px;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-weight:600;white-space:nowrap}
+td:nth-child(2),td:nth-child(3){white-space:nowrap}
+tbody tr:nth-child(even){background:#fafaff}
+.totals{width:min(100%,300px);margin:24px 0 0 auto;padding:13px 17px;background:#f8f9fc;border:1px solid var(--line);border-radius:9px}
+.totals p{display:flex;justify-content:space-between;gap:18px;border-bottom:1px solid var(--line);padding:9px 0;margin:0}
+.totals p:last-child{border-bottom:0}
+.totals strong{white-space:nowrap}
+.final-total{font-size:17px;color:var(--brand);font-weight:700}
+.payment-info{background:var(--brand-soft);border-left:4px solid var(--brand);border-radius:7px;padding:15px 18px;margin-top:22px;line-height:1.8}
+.payment-info p{margin:3px 0}
+.notes{margin-top:28px;padding:16px 18px;border:1px solid var(--line);border-radius:8px;line-height:1.7;overflow-wrap:anywhere}
+.notes p{margin:6px 0 0}
+.footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);margin-top:38px;padding-top:18px;font-size:11px}
+.no-print{display:block;margin:28px auto 0;padding:12px 22px;background:var(--brand);color:white;border:0;border-radius:7px;font-weight:700;cursor:pointer}
+@page{size:A4;margin:14mm}
+@media print{html{background:#fff}body{max-width:none;min-height:0;margin:0;padding:0;box-shadow:none;font-size:11px}.no-print{display:none}.header{break-inside:avoid}.details{break-inside:avoid}thead{display:table-header-group}tr{break-inside:avoid}.footer{margin-top:28px}}
+@media(max-width:600px){html{background:#fff}body{margin:0;padding:22px 17px;box-shadow:none}.header{gap:14px}.header>div:last-child{min-width:125px}.header>div:last-child h1{font-size:18px}h1{font-size:21px}.business-print-logo{max-width:120px;max-height:70px}.details{grid-template-columns:1fr;gap:10px;margin:20px 0}th,td{padding:9px 7px;font-size:10px}.totals{width:100%}}
+</style></head><body>
   <div class="header"><div>${business.logo?'<img class="business-print-logo" src="'+escapeHTML(business.logo)+'" alt="Business logo">':""}<h1>${escapeHTML(business.name||"Your Business")}</h1><p class="muted">${escapeHTML(business.owner||"")}<br>${escapeHTML(business.address||"")}<br>${escapeHTML(business.phone||"")}<br>${escapeHTML(business.email||"")}</p></div><div style="text-align:right"><h1>${heading}</h1><p><strong>${escapeHTML(type==="receipt"?payment?.receiptNumber||"":record.number)}</strong></p><p class="muted">Date: ${formatDate(type==="receipt"?payment?.date:record.date)}</p>${type==="invoice"?`<p class="muted">Due: ${formatDate(record.dueDate)}</p>`:""}</div></div>
   <div class="details"><div><strong>BILL TO</strong><br>${escapeHTML(record.customerName)}<br>${escapeHTML(record.customerAddress||"")}<br>${escapeHTML(record.customerEmail||"")}<br>${escapeHTML(record.customerPhone||"")}</div><div><strong>DOCUMENT DETAILS</strong><br>${heading}<br>${escapeHTML(record.number)}</div></div>
   ${type!=="receipt"?`<table><thead><tr><th>Description</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>${itemsHTML}</tbody></table>`:""}${totalsHTML}${receiptDetails}
