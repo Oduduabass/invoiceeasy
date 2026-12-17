@@ -225,6 +225,17 @@
               <label>Business Address</label>
               <textarea id="businessAddress" placeholder="Business address"></textarea>
 
+              <label>Business Logo</label>
+              <div class="logo-upload-box">
+                <input id="businessLogoInput" type="file" accept="image/png,image/jpeg,image/webp">
+                <small>Upload a PNG, JPG or WebP image (maximum 700 KB).</small>
+                <div class="logo-preview-wrap">
+                  <img id="businessLogoPreview" alt="Business logo preview" hidden>
+                  <span id="businessLogoEmpty">No logo uploaded yet.</span>
+                </div>
+                <button id="removeBusinessLogo" class="secondary-button" type="button" hidden>Remove Logo</button>
+              </div>
+
               <label>Currency</label>
               <select id="businessCurrency">
                 <option value="NGN">Nigerian Naira (₦)</option>
