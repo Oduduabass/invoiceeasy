@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="InvoiceEasy - Create professional invoices, quotations and receipts.">
+  <title>InvoiceEasy | Create. Send. Get Paid.</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">I</div>
+        <div>
+          <h2>InvoiceEasy</h2>
+          <small>Create. Send. Get Paid.</small>
+        </div>
+      </div>
+
+      <nav class="navigation">
+        <p class="nav-label">WORKSPACE</p>
+        <button class="nav-link active" data-page="dashboard">⌂ <span>Dashboard</span></button>
+        <button class="nav-link" data-page="invoices">▤ <span>Invoices</span></button>
+        <button class="nav-link" data-page="quotations">▧ <span>Quotations</span></button>
+        <button class="nav-link" data-page="customers">♙ <span>Customers</span></button>
+        <button class="nav-link" data-page="products">▦ <span>Products & Services</span></button>
+
+        <p class="nav-label">MANAGEMENT</p>
+        <button class="nav-link" data-page="receipts">▣ <span>Receipts</span></button>
+        <button class="nav-link" data-page="business">⚙ <span>Business Profile</span></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="upgrade-card">
+          <strong>Go Professional</strong>
+          <p>Unlock more tools to manage your business.</p>
+          <button class="upgrade-button" data-page="upgrade">Explore Plans</button>
+        </div>
+        <small class="version">InvoiceEasy · MVP</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" aria-label="Open menu">☰</button>
+        <div>
+          <span class="topbar-greeting">BUSINESS MANAGEMENT</span>
+          <h3 id="pageHeading">Dashboard</h3>
+        </div>
+        <div class="topbar-right">
+          <span class="user-avatar">B</span>
+        </div>
+      </header>
+
+      <div class="page-container">
+
+        <!-- DASHBOARD -->
+        <section class="page active" id="dashboard">
+          <div class="welcome-section">
+            <div>
+              <span class="eyebrow">YOUR BUSINESS AT A GLANCE</span>
+              <h1>Welcome back 👋</h1>
+              <p>Here's what's happening with your business today.</p>
+            </div>
+            <button class="primary-button" data-action="new-invoice">+ Create Invoice</button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span>Total Invoiced</span>
+              <h2 id="totalInvoiced">₦0.00</h2>
+              <small>All invoices created</small>
+            </div>
+            <div class="stat-card">
+              <span>Total Received</span>
+              <h2 id="totalReceived">₦0.00</h2>
+              <small>Payments recorded</small>
+            </div>
+            <div class="stat-card">
+              <span>Outstanding</span>
+              <h2 id="totalOutstanding">₦0.00</h2>
+              <small>Unpaid invoice balances</small>
+            </div>
+            <div class="stat-card">
+              <span>Total Customers</span>
+              <h2 id="totalCustomers">0</h2>
+              <small>Saved customers</small>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Recent Invoices</h3>
+                  <p>Your latest billing activity</p>
+                </div>
+                <button class="text-button" data-page="invoices">View all</button>
+              </div>
+              <div id="recentInvoices" class="table-container">
+                <div class="empty-state">No invoices created yet.</div>
+              </div>
+            </div>
+
+            <div class="panel quick-actions">
+              <h3>Quick Actions</h3>
+              <p>Get things done faster.</p>
+              <button class="quick-action" data-action="new-invoice">＋ <span>Create Invoice</span></button>
+              <button class="quick-action" data-action="new-quotation">＋ <span>Create Quotation</span></button>
+              <button class="quick-action" data-action="new-customer">＋ <span>Add Customer</span></button>
+              <button class="quick-action" data-action="new-product">＋ <span>Add Product</span></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- INVOICES -->
+        <section class="page" id="invoices">
+          <div class="section-heading">
+            <div>
+              <h1>Invoices</h1>
+              <p>Create and manage customer invoices.</p>
+            </div>
+            <button class="primary-button" data-action="new-invoice">+ New Invoice</button>
+          </div>
+          <div class="panel">
+            <div class="toolbar">
+              <input type="search" id="invoiceSearch" placeholder="Search invoices...">
+              <select id="invoiceFilter">
+                <option value="all">All statuses</option>
+                <option value="Unpaid">Unpaid</option>
+                <option value="Partially Paid">Partially Paid</option>
+                <option value="Paid">Paid</option>
+              </select>
+            </div>
+            <div id="invoiceList" class="table-container"></div>
+          </div>
+        </section>
+
+        <!-- QUOTATIONS -->
+        <section class="page" id="quotations">
+          <div class="section-heading">
+            <div>
+              <h1>Quotations</h1>
+              <p>Prepare estimates before starting customer work.</p>
+            </div>
+            <button class="primary-button" data-action="new-quotation">+ New Quotation</button>
+          </div>
+          <div class="panel">
+            <div id="quotationList" class="table-container"></div>
+          </div>
+        </section>
+
+        <!-- CUSTOMERS -->
+        <section class="page" id="customers">
+          <div class="section-heading">
+            <div>
+              <h1>Customers</h1>
+              <p>Keep your customer information organized.</p>
+            </div>
+            <button class="primary-button" data-action="new-customer">+ Add Customer</button>
+          </div>
+          <div class="panel">
+            <div class="toolbar">
+              <input type="search" id="customerSearch" placeholder="Search customers...">
+            </div>
+            <div id="customerList" class="table-container"></div>
+          </div>
+        </section>
+
+        <!-- PRODUCTS -->
+        <section class="page" id="products">
+          <div class="section-heading">
+            <div>
+              <h1>Products & Services</h1>
+              <p>Save frequently sold products and services.</p>
+            </div>
+            <button class="primary-button" data-action="new-product">+ Add Product</button>
+          </div>
+          <div class="panel">
+            <div id="productList" class="table-container"></div>
+          </div>
+        </section>
+
+        <!-- RECEIPTS -->
+        <section class="page" id="receipts">
+          <div class="section-heading">
+            <div>
+              <h1>Receipts</h1>
+              <p>View receipts generated from recorded payments.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div id="receiptList" class="table-container"></div>
+          </div>
+        </section>
+
+        <!-- BUSINESS PROFILE -->
+        <section class="page" id="business">
+          <div class="section-heading">
+            <div>
+              <h1>Business Profile</h1>
+              <p>Set up your business details and preferred currency.</p>
+            </div>
+          </div>
+          <div class="panel form-panel">
+            <form id="businessForm">
+              <label>Business Name</label>
+              <input id="businessName" type="text" placeholder="Your business name" required>
+
+              <label>Owner's Name</label>
+              <input id="ownerName" type="text" placeholder="Your full name">
+
+              <label>Email Address</label>
+              <input id="businessEmail" type="email" placeholder="business@example.com">
+
+              <label>Phone Number</label>
+              <input id="businessPhone" type="tel" placeholder="+234...">
+
+              <label>Business Address</label>
+              <textarea id="businessAddress" placeholder="Business address"></textarea>
+
+              <label>Currency</label>
+              <select id="businessCurrency">
+                <option value="NGN">Nigerian Naira (₦)</option>
+                <option value="USD">US Dollar ($)</option>
+                <option value="GBP">British Pound (£)</option>
+                <option value="EUR">Euro (€)</option>
+                <option value="CAD">Canadian Dollar (C$)</option>
+                <option value="AUD">Australian Dollar (A$)</option>
+                <option value="GHS">Ghanaian Cedi (GH₵)</option>
+                <option value="KES">Kenyan Shilling (KSh)</option>
+                <option value="ZAR">South African Rand (R)</option>
+                <option value="INR">Indian Rupee (₹)</option>
+              </select>
+
+              <button class="primary-button" type="submit">Save Business Profile</button>
+              <p id="businessMessage" class="form-message"></p>
+            </form>
+          </div>
+        </section>
+
+        <!-- UPGRADE -->
+        <section class="page" id="upgrade">
+          <div class="section-heading">
+            <div>
+              <h1>Choose Your Plan</h1>
+              <p>Simple tools for businesses at every stage.</p>
+            </div>
+          </div>
+          <div class="plan-grid">
+            <div class="panel plan-card">
+              <h2>Free</h2>
+              <h1>$0 <small>/ month</small></h1>
+              <p>For individuals getting started.</p>
+              <ul>
+                <li>Basic invoice creation</li>
+                <li>Customer management</li>
+                <li>Quotation creation</li>
+                <li>Printable documents</li>
+              </ul>
+              <span class="plan-note">Available in this MVP</span>
+            </div>
+            <div class="panel plan-card featured-plan">
+              <span class="eyebrow">PROPOSED PLAN</span>
+              <h2>Professional</h2>
+              <h1>$3.99 <small>/ month</small></h1>
+              <p>For growing businesses.</p>
+              <ul>
+                <li>Everything in Free</li>
+                <li>Advanced reports</li>
+                <li>Custom branding</li>
+                <li>Cloud backup</li>
+              </ul>
+              <span class="plan-note">Payments not yet enabled</span>
+            </div>
+            <div class="panel plan-card">
+              <h2>Business</h2>
+              <h1>$7.99 <small>/ month</small></h1>
+              <p>For teams and larger operations.</p>
+              <ul>
+                <li>Everything in Professional</li>
+                <li>Team access</li>
+                <li>Advanced management</li>
+                <li>Priority support</li>
+              </ul>
+              <span class="plan-note">Payments not yet enabled</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+      <div class="modal-heading">
+        <h2 id="modalTitle">Create Document</h2>
+        <button id="closeModal" type="button" aria-label="Close">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
