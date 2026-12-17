@@ -33,6 +33,7 @@
         <p class="nav-label">MANAGEMENT</p>
         <button class="nav-link" data-page="receipts">▣ <span>Receipts</span></button>
         <button class="nav-link" data-page="business">⚙ <span>Business Profile</span></button>
+        <button class="nav-link" data-page="data">⇅ <span>Data Backup</span></button>
       </nav>
 
       <div class="sidebar-bottom">
@@ -253,6 +254,36 @@
               <button class="primary-button" type="submit">Save Business Profile</button>
               <p id="businessMessage" class="form-message"></p>
             </form>
+          </div>
+        </section>
+
+        <!-- DATA BACKUP -->
+        <section class="page" id="data">
+          <div class="section-heading">
+            <div>
+              <h1>Data Backup & Restore</h1>
+              <p>Protect your InvoiceEasy business records before cloud migration.</p>
+            </div>
+          </div>
+          <div class="panel form-panel">
+            <h2>Download a backup</h2>
+            <p class="data-help">Save a copy of your business profile, customers, products, invoices, quotations and payment records as a JSON file. Keep this file somewhere safe.</p>
+            <button class="primary-button" id="exportBackupButton" type="button">Download Backup</button>
+          </div>
+          <div class="panel form-panel">
+            <h2>Restore from a backup</h2>
+            <p class="data-help">Choose an InvoiceEasy backup JSON file. Restoring replaces the records currently stored in this browser. Before restoring, InvoiceEasy will automatically download a backup of the current records.</p>
+            <input id="backupFileInput" type="file" accept=".json,application/json">
+            <button class="secondary-button" id="restoreBackupButton" type="button">Restore Selected Backup</button>
+            <p id="backupMessage" class="form-message" role="status"></p>
+          </div>
+          <div class="panel">
+            <h2>Important</h2>
+            <ul class="data-safety-list">
+              <li>Backups contain private business and customer information. Do not share them publicly.</li>
+              <li>Keep more than one copy in a safe location.</li>
+              <li>This backup feature protects browser records; it does not yet sync them to Supabase.</li>
+            </ul>
           </div>
         </section>
 
