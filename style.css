@@ -853,3 +853,50 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* BUSINESS LOGO UPLOAD */
+.logo-upload-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 8px 0 20px;
+}
+.logo-upload-box input[type="file"] {
+  width: 100%;
+  max-width: 100%;
+  padding: 10px;
+  border: 1px dashed #cfd2df;
+  border-radius: 8px;
+  background: #fafbfe;
+}
+.logo-upload-box small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.logo-preview-wrap {
+  width: 100%;
+  min-height: 105px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #fafbfe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+#businessLogoPreview {
+  display: block;
+  max-width: 100%;
+  max-height: 125px;
+  object-fit: contain;
+}
+#businessLogoPreview[hidden],
+#businessLogoEmpty[hidden],
+#removeBusinessLogo[hidden] {
+  display: none;
+}
