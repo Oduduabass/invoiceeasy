@@ -900,3 +900,28 @@ textarea {
 #removeBusinessLogo[hidden] {
   display: none;
 }
+
+
+/* DATA BACKUP */
+.data-help {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 0 0 17px;
+  max-width: 760px;
+}
+.data-safety-list {
+  padding-left: 19px;
+  color: #626b7e;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.data-safety-list li {
+  margin: 7px 0;
+}
+#backupFileInput {
+  display: block;
+  max-width: 520px;
+  margin: 12px 0;
+}
+
