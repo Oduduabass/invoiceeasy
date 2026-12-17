@@ -27,7 +27,7 @@ function statusClass(status){return status==="Paid"?"paid":status==="Partially P
 function statusBadge(status){return `<span class="status ${statusClass(status)}">${escapeHTML(status)}</span>`;}
 function findCustomer(id){return data.customers.find(c=>c.id===id);}
 
-const pageTitles={dashboard:"Dashboard",invoices:"Invoices",quotations:"Quotations",customers:"Customers",products:"Products & Services",receipts:"Receipts",business:"Business Profile",upgrade:"Plans & Pricing"};
+const pageTitles={dashboard:"Dashboard",invoices:"Invoices",quotations:"Quotations",customers:"Customers",products:"Products & Services",receipts:"Receipts",business:"Business Profile",data:"Data Backup",upgrade:"Plans & Pricing"};
 function navigate(page){
   const target=document.getElementById(page);if(!target)return;
   document.querySelectorAll(".page").forEach(s=>s.classList.remove("active"));target.classList.add("active");
@@ -268,3 +268,116 @@ document.getElementById("invoiceFilter").addEventListener("change",renderInvoice
 document.getElementById("customerSearch").addEventListener("input",renderCustomers);
 function renderAll(){renderDashboard();renderInvoices();renderQuotations();renderCustomers();renderProducts();renderReceipts();}
 loadBusinessProfile();renderAll();
+
+
+/* DATA BACKUP AND RESTORE */
+const BACKUP_FORMAT = "invoiceeasy-backup";
+const BACKUP_VERSION = 1;
+
+function createBackupPayload(sourceData = data) {
+  return {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    exportedAt: new Date().toISOString(),
+    app: "InvoiceEasy",
+    data: JSON.parse(JSON.stringify(sourceData))
+  };
+}
+
+function downloadBackup(sourceData = data, suffix = "") {
+  const payload = createBackupPayload(sourceData);
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  const date = new Date().toISOString().replace(/[:.]/g, "-");
+  link.href = url;
+  link.download = `invoiceeasy-backup${suffix ? "-" + suffix : ""}-${date}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function validateBackupPayload(payload) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    throw new Error("This file is not a valid InvoiceEasy backup.");
+  }
+  if (payload.format !== BACKUP_FORMAT || payload.version !== BACKUP_VERSION) {
+    throw new Error("Unsupported backup format or version. Choose a backup created by this version of InvoiceEasy.");
+  }
+  const restored = payload.data;
+  if (!restored || typeof restored !== "object" || Array.isArray(restored)) {
+    throw new Error("The backup does not contain valid business data.");
+  }
+  if (!restored.business || typeof restored.business !== "object" || Array.isArray(restored.business)) {
+    throw new Error("The backup is missing the business profile.");
+  }
+  for (const key of ["customers", "products", "invoices", "quotations"]) {
+    if (!Array.isArray(restored[key]) || restored[key].some(record => !record || typeof record !== "object" || Array.isArray(record))) {
+      throw new Error(`The backup contains invalid ${key} records.`);
+    }
+  }
+  return {
+    ...structuredClone(defaultData),
+    ...restored,
+    business: { ...structuredClone(defaultData.business), ...restored.business },
+    customers: restored.customers,
+    products: restored.products,
+    invoices: restored.invoices,
+    quotations: restored.quotations
+  };
+}
+
+document.getElementById("exportBackupButton").addEventListener("click", () => {
+  try {
+    downloadBackup();
+    document.getElementById("backupMessage").textContent = "Backup downloaded. Store it somewhere safe.";
+    showToast("InvoiceEasy backup downloaded.");
+  } catch (error) {
+    console.error("Backup export failed:", error);
+    showToast("Unable to create backup. Please try again.");
+  }
+});
+
+document.getElementById("restoreBackupButton").addEventListener("click", async () => {
+  const fileInput = document.getElementById("backupFileInput");
+  const message = document.getElementById("backupMessage");
+  const file = fileInput.files && fileInput.files[0];
+  if (!file) {
+    message.textContent = "Choose an InvoiceEasy backup file first.";
+    return;
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    message.textContent = "This backup is larger than 15 MB. Please use a smaller backup file.";
+    return;
+  }
+  try {
+    const payload = JSON.parse(await file.text());
+    const restoredData = validateBackupPayload(payload);
+    const confirmed = confirm("Restoring this backup will replace the records currently stored in this browser. InvoiceEasy will download a safety backup of the current records first. Continue?");
+    if (!confirmed) return;
+
+    const currentStorage = localStorage.getItem(STORAGE_KEY);
+    downloadBackup(data, "before-restore");
+    const serialized = JSON.stringify(restoredData);
+    try {
+      localStorage.setItem(STORAGE_KEY, serialized);
+    } catch (storageError) {
+      if (currentStorage === null) localStorage.removeItem(STORAGE_KEY);
+      else localStorage.setItem(STORAGE_KEY, currentStorage);
+      throw new Error("The backup could not fit in this browser's storage. Your current records have not been replaced.");
+    }
+
+    data = restoredData;
+    pendingBusinessLogo = data.business.logo || "";
+    loadBusinessProfile();
+    renderAll();
+    fileInput.value = "";
+    message.textContent = "Backup restored successfully. Your previous browser data was downloaded as a safety backup.";
+    showToast("InvoiceEasy backup restored.");
+  } catch (error) {
+    console.error("Backup restore failed:", error);
+    message.textContent = error.message || "Unable to restore this backup. Your existing records were not intentionally changed.";
+  }
+});
+
